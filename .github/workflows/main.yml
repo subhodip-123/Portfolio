@@ -1,4 +1,3 @@
-
 name: Deploy Angular to GitHub Pages
 
 on:
@@ -19,7 +18,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,30 +27,31 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: client/package-lock.json
 
       - name: Install dependencies
+        working-directory: client
         run: npm ci
 
       - name: Build Angular project
+        working-directory: client
         run: npm run build -- --configuration production --base-href /Portfolio/
 
       - name: Prepare GitHub Pages
-        run: |
-          cp dist/client/browser/index.html dist/client/browser/404.html
+        working-directory: client
+        run: cp dist/client/browser/index.html dist/client/browser/404.html
 
       - name: Upload build artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client/browser
+          path: client/dist/client/browser
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
